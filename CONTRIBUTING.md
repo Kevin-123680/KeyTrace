@@ -59,4 +59,4 @@ chore: 升级 Microsoft.Data.Sqlite
 
 ## 许可证
 
-贡献的代码默认以 [MIT](../LICENSE) 协议发布。
+贡献的代码默认以 [GPL-3.0](../LICENSE) 协议发布。
