@@ -6,7 +6,7 @@
 
 [![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4?logo=windows&logoColor=white)](#系统要求)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-106%20passing-brightgreen.svg)](#测试)
 
 ![今日概览](docs/screenshots/dashboard.png)
@@ -152,7 +152,8 @@ flowchart LR
         T[系统托盘]
     end
 
-    H -->|只观察，不拦截| C --> A
+    H -->|只观察，不拦截| C
+    C --> A
     A -->|每 30 秒 UPSERT| D
     D --> V
     A -.实时叠加.-> V
@@ -289,7 +290,7 @@ dotnet test tests/KeyTrace.Core.Tests/KeyTrace.Core.Tests.csproj
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 KeyTrace contributors
+[GPL-3.0](LICENSE) © 2026 KeyTrace contributors
 
 ## 免责声明
 
