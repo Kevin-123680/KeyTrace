@@ -28,8 +28,8 @@ public sealed class DashboardViewModel : PageViewModel
     private string _goalText = string.Empty;
     private string _goalPercentText = "0%";
     private bool _hasGoal;
-    private string _streakText = "0 天";
-    private string _activeDaysText = "0 天";
+    private string _streakText = "0";
+    private string _activeDaysText = "0";
     private string _totalKeysText = "0";
     private string _totalDistanceText = "0 m";
     private string _booksText = string.Empty;
@@ -51,10 +51,10 @@ public sealed class DashboardViewModel : PageViewModel
 
         Cards = new ObservableCollection<StatCardViewModel>
         {
-            new("今日按键", "次", "⌨", UiBrushes.Accent),
-            new("鼠标移动", string.Empty, "🖱", UiBrushes.Success),
-            new("鼠标点击", "次", "👆", UiBrushes.Warning),
-            new("活跃时长", string.Empty, "⏱", UiBrushes.Violet),
+            new(Loc.T("今日按键"), Loc.Pick("次", string.Empty), "⌨", UiBrushes.Accent),
+            new(Loc.T("鼠标移动"), string.Empty, "🖱", UiBrushes.Success),
+            new(Loc.T("鼠标点击"), Loc.Pick("次", string.Empty), "👆", UiBrushes.Warning),
+            new(Loc.T("活跃时长"), string.Empty, "⏱", UiBrushes.Violet),
         };
 
         HourlyLabels = Enumerable.Range(0, 24).Select(static hour => hour.ToString()).ToArray();
@@ -184,16 +184,19 @@ public sealed class DashboardViewModel : PageViewModel
         ApplyLive(live);
 
         var totalMeters = totals.MousePixels * metersPerPixel;
-        StreakText = $"{streak} 天";
-        ActiveDaysText = $"{totals.ActiveDays} 天";
+        StreakText = Format.Days(streak);
+        ActiveDaysText = Format.Days(totals.ActiveDays);
         TotalKeysText = Format.Number(totals.TotalKeys);
         TotalDistanceText = Format.Distance(totalMeters);
-        BooksText = $"相当于写完 {StatsCalculator.BooksEquivalent(totals.TotalKeys):0.#} 本 20 万字的书";
+        BooksText = Loc.F("相当于写完 {0:0.#} 本 20 万字的书", StatsCalculator.BooksEquivalent(totals.TotalKeys));
 
-        WeekRangeText = $"{Format.ShortDate(comparison.ThisWeekStart)} — {Format.ShortDate(today)} · 与上周同期对比";
+        WeekRangeText = Loc.F(
+            "{0} — {1} · 与上周同期对比",
+            Format.ShortDate(comparison.ThisWeekStart),
+            Format.ShortDate(today));
         WeekHeadline = comparison.KeysDeltaPercent >= 0
-            ? $"本周比上周多敲了 {Format.Number(Math.Max(0, comparison.ThisWeekKeys - comparison.LastWeekKeys))} 次"
-            : $"本周比上周少敲了 {Format.Number(Math.Max(0, comparison.LastWeekKeys - comparison.ThisWeekKeys))} 次";
+            ? Loc.F("本周比上周多敲了 {0} 次", Format.Number(Math.Max(0, comparison.ThisWeekKeys - comparison.LastWeekKeys)))
+            : Loc.F("本周比上周少敲了 {0} 次", Format.Number(Math.Max(0, comparison.LastWeekKeys - comparison.ThisWeekKeys)));
 
         BuildWeekMetrics(comparison);
         BuildAchievements(now, live, totals, streak, totalMeters);
@@ -211,8 +214,23 @@ public sealed class DashboardViewModel : PageViewModel
         var metersPerPixel = _settings.Current.MetersPerPixel;
         TotalKeysText = Format.Number(totals.TotalKeys);
         TotalDistanceText = Format.Distance(totals.MousePixels * metersPerPixel);
-        ActiveDaysText = $"{totals.ActiveDays} 天";
-        BooksText = $"相当于写完 {StatsCalculator.BooksEquivalent(totals.TotalKeys):0.#} 本 20 万字的书";
+        ActiveDaysText = Format.Days(totals.ActiveDays);
+        BooksText = Loc.F("相当于写完 {0:0.#} 本 20 万字的书", StatsCalculator.BooksEquivalent(totals.TotalKeys));
+    }
+
+    protected override void OnLanguageChanged()
+    {
+        UpdateCardLabels();
+    }
+
+    private void UpdateCardLabels()
+    {
+        Cards[0].Title = Loc.T("今日按键");
+        Cards[0].Unit = Loc.Pick("次", string.Empty);
+        Cards[1].Title = Loc.T("鼠标移动");
+        Cards[2].Title = Loc.T("鼠标点击");
+        Cards[2].Unit = Loc.Pick("次", string.Empty);
+        Cards[3].Title = Loc.T("活跃时长");
     }
 
     private void ApplyLive(TodayLive live)
@@ -222,16 +240,20 @@ public sealed class DashboardViewModel : PageViewModel
         var dpi = metersPerPixel > 0 ? 0.0254 / metersPerPixel : 0;
 
         Cards[0].Value = Format.Number(live.TotalKeys);
-        Cards[0].Caption = goal > 0 ? $"每日目标 {Format.Number(goal)} 次" : "未设置每日目标";
+        Cards[0].Caption = goal > 0 ? Loc.F("每日目标 {0} 次", Format.Number(goal)) : Loc.T("未设置每日目标");
 
         Cards[1].Value = Format.Distance(live.Meters);
-        Cards[1].Caption = $"校准约 {dpi:0} DPI";
+        Cards[1].Caption = Loc.F("校准约 {0} DPI", dpi.ToString("0"));
 
         Cards[2].Value = Format.Number(live.TotalClicks);
-        Cards[2].Caption = $"左 {Format.Number(live.LeftClicks)} · 右 {Format.Number(live.RightClicks)} · 中 {Format.Number(live.MiddleClicks)}";
+        Cards[2].Caption = Loc.F(
+            "左 {0} · 右 {1} · 中 {2}",
+            Format.Number(live.LeftClicks),
+            Format.Number(live.RightClicks),
+            Format.Number(live.MiddleClicks));
 
         Cards[3].Value = Format.Duration(live.ActiveMinutes);
-        Cards[3].Caption = "按有输入的分钟累计";
+        Cards[3].Caption = Loc.T("按有输入的分钟累计");
 
         HourlySeries = live.HourlyKeys.Select(static value => (double)value).ToArray();
         HourlySummary = BuildHourlySummary(live.HourlyKeys);
@@ -244,13 +266,13 @@ public sealed class DashboardViewModel : PageViewModel
             var ratio = Math.Clamp(live.TotalKeys / (double)goal, 0, 1);
             GoalProgress = ratio * 100;
             GoalPercentText = (ratio * 100).ToString("0") + "%";
-            GoalText = $"{Format.Number(live.TotalKeys)} / {Format.Number(goal)} 次";
+            GoalText = Loc.F("{0} / {1} 次", Format.Number(live.TotalKeys), Format.Number(goal));
         }
         else
         {
             GoalProgress = 0;
             GoalPercentText = "0%";
-            GoalText = "在设置页可以开启每日小目标";
+            GoalText = Loc.T("在设置页可以开启每日小目标");
         }
     }
 
@@ -268,17 +290,17 @@ public sealed class DashboardViewModel : PageViewModel
         }
 
         return bestHour < 0
-            ? "今天还没有记录，敲几下键盘试试"
-            : $"最活跃 {bestHour:00}:00 · 峰值 {Format.Number(bestValue)} 次";
+            ? Loc.T("今天还没有记录，敲几下键盘试试")
+            : Loc.F("最活跃 {0:00}:00 · 峰值 {1} 次", bestHour, Format.Number(bestValue));
     }
 
     private void BuildWeekMetrics(WeekComparison comparison)
     {
         WeekMetrics.Clear();
-        WeekMetrics.Add(Metric("按键", Format.Number(comparison.ThisWeekKeys), Format.Number(comparison.LastWeekKeys), comparison.KeysDeltaPercent));
-        WeekMetrics.Add(Metric("鼠标里程", Format.Distance(comparison.ThisWeekPixels * _settings.Current.MetersPerPixel), Format.Distance(comparison.LastWeekPixels * _settings.Current.MetersPerPixel), comparison.PixelsDeltaPercent));
-        WeekMetrics.Add(Metric("点击", Format.Number(comparison.ThisWeekClicks), Format.Number(comparison.LastWeekClicks), comparison.ClicksDeltaPercent));
-        WeekMetrics.Add(Metric("活跃时长", Format.Duration(comparison.ThisWeekActiveMinutes), Format.Duration(comparison.LastWeekActiveMinutes), comparison.ActiveMinutesDeltaPercent));
+        WeekMetrics.Add(Metric(Loc.T("按键"), Format.Number(comparison.ThisWeekKeys), Format.Number(comparison.LastWeekKeys), comparison.KeysDeltaPercent));
+        WeekMetrics.Add(Metric(Loc.T("鼠标里程"), Format.Distance(comparison.ThisWeekPixels * _settings.Current.MetersPerPixel), Format.Distance(comparison.LastWeekPixels * _settings.Current.MetersPerPixel), comparison.PixelsDeltaPercent));
+        WeekMetrics.Add(Metric(Loc.T("点击"), Format.Number(comparison.ThisWeekClicks), Format.Number(comparison.LastWeekClicks), comparison.ClicksDeltaPercent));
+        WeekMetrics.Add(Metric(Loc.T("活跃时长"), Format.Duration(comparison.ThisWeekActiveMinutes), Format.Duration(comparison.LastWeekActiveMinutes), comparison.ActiveMinutesDeltaPercent));
     }
 
     private static WeekMetricViewModel Metric(string label, string thisWeek, string lastWeek, double delta) => new()
@@ -318,8 +340,8 @@ public sealed class DashboardViewModel : PageViewModel
             Achievements.Add(new AchievementItemViewModel
             {
                 Glyph = status.Definition.Glyph,
-                Title = status.Definition.Title,
-                Description = status.Definition.Description,
+                Title = Loc.T(status.Definition.Title),
+                Description = Loc.T(status.Definition.Description),
                 IsUnlocked = status.IsUnlocked,
                 Background = status.IsUnlocked ? UiBrushes.AccentSoft : HeatPalette.Locked,
                 Border = status.IsUnlocked ? UiBrushes.Accent : UiBrushes.Border,
@@ -327,6 +349,6 @@ public sealed class DashboardViewModel : PageViewModel
             });
         }
 
-        UnlockedSummary = $"已解锁 {statuses.Count(static item => item.IsUnlocked)} / {statuses.Count}";
+        UnlockedSummary = Loc.F("已解锁 {0} / {1}", statuses.Count(static item => item.IsUnlocked), statuses.Count);
     }
 }

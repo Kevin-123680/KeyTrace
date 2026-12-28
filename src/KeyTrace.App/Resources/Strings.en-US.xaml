@@ -1,0 +1,102 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Main window -->
+    <sys:String x:Key="WindowTitle">KeyTrace</sys:String>
+    <sys:String x:Key="BrandName">KeyTrace</sys:String>
+    <sys:String x:Key="BrandTagline">Local keyboard &amp; mouse stats</sys:String>
+    <sys:String x:Key="PauseResume">Pause / Resume</sys:String>
+
+    <!-- Dashboard -->
+    <sys:String x:Key="Realtime">Live</sys:String>
+    <sys:String x:Key="Peak">Peak</sys:String>
+    <sys:String x:Key="HourlyDistribution">24-hour distribution</sys:String>
+    <sys:String x:Key="DailyGoalTitle">Daily goal</sys:String>
+    <sys:String x:Key="Completion">Progress</sys:String>
+    <sys:String x:Key="Cumulative">All time</sys:String>
+    <sys:String x:Key="TotalKeys">Total keys</sys:String>
+    <sys:String x:Key="ActiveDays">Active days</sys:String>
+    <sys:String x:Key="CurrentStreak">Streak</sys:String>
+    <sys:String x:Key="MouseDistance">Mouse distance</sys:String>
+    <sys:String x:Key="WeekVsLast">This week vs last week</sys:String>
+    <sys:String x:Key="Metric">Metric</sys:String>
+    <sys:String x:Key="ThisWeek">This week</sys:String>
+    <sys:String x:Key="LastWeek">Last week</sys:String>
+    <sys:String x:Key="Change">Change</sys:String>
+    <sys:String x:Key="Achievements">Achievements</sys:String>
+
+    <!-- Keyboard -->
+    <sys:String x:Key="TodayKeys">Keys today</sys:String>
+    <sys:String x:Key="KeysUsed">Keys used</sys:String>
+    <sys:String x:Key="Coverage">Coverage</sys:String>
+    <sys:String x:Key="LiveWpm">Live WPM</sys:String>
+    <sys:String x:Key="KeyboardHeatmap">QWERTY keyboard heatmap</sys:String>
+    <sys:String x:Key="KeyboardHeatmapHint">Brighter = more presses · VK codes only</sys:String>
+    <sys:String x:Key="NoKeyboardData">No key data for today yet. Type a few keys to see it here.</sys:String>
+    <sys:String x:Key="TopKeysTitle">Top 10 keys</sys:String>
+    <sys:String x:Key="NoTodayKeys">No key presses recorded today</sys:String>
+    <sys:String x:Key="TopCombosTitle">Top shortcuts (last 7 days)</sys:String>
+    <sys:String x:Key="NoCombos">No Ctrl / Alt / Win shortcuts recorded yet</sys:String>
+
+    <!-- Mouse -->
+    <sys:String x:Key="GoCalibrateDpi">Calibrate DPI</sys:String>
+    <sys:String x:Key="WeekMouseDistance">Mouse distance (last 7 days)</sys:String>
+    <sys:String x:Key="NoMouseMoveData">No mouse movement data yet</sys:String>
+    <sys:String x:Key="TodayClickBreakdown">Today's clicks</sys:String>
+    <sys:String x:Key="TodayMovement">Moved today</sys:String>
+    <sys:String x:Key="LeftButton">Left</sys:String>
+    <sys:String x:Key="RightButton">Right</sys:String>
+    <sys:String x:Key="MiddleButton">Middle</sys:String>
+    <sys:String x:Key="WeekTotal">This week</sys:String>
+    <sys:String x:Key="Last7Days">Last 7 days</sys:String>
+    <sys:String x:Key="Last30Days">Last 30 days</sys:String>
+    <sys:String x:Key="ScrollWheel">Scroll wheel</sys:String>
+    <sys:String x:Key="Notches">notches</sys:String>
+    <sys:String x:Key="TodayTotal">Today</sys:String>
+    <sys:String x:Key="ClickHeatmapTitle">Click heatmap (last 30 days)</sys:String>
+    <sys:String x:Key="ClickHeatmapHint">Normalized to a 5% × 10% screen grid; exact coordinates are never stored</sys:String>
+
+    <!-- Time -->
+    <sys:String x:Key="TotalActiveDays">Total active days</sys:String>
+    <sys:String x:Key="AvgLast30Days">30-day average</sys:String>
+    <sys:String x:Key="LateNightShare">Late-night share</sys:String>
+    <sys:String x:Key="Week24Hour">24-hour distribution by weekday</sys:String>
+
+    <!-- Settings -->
+    <sys:String x:Key="SectionLanguage">Language</sys:String>
+    <sys:String x:Key="LanguageHint">Turn on to switch to English immediately; turn off to use Chinese. Saved automatically.</sys:String>
+    <sys:String x:Key="EnglishInterfaceLabel">English interface</sys:String>
+    <sys:String x:Key="SectionCollection">Collection</sys:String>
+    <sys:String x:Key="PauseCollectionLabel">Pause collection (nothing is counted while paused)</sys:String>
+    <sys:String x:Key="StartWithWindowsLabel">Start with Windows (current user)</sys:String>
+    <sys:String x:Key="MinimizeToTrayLabel">Minimize to tray when closing the window</sys:String>
+    <sys:String x:Key="TrackCombosLabel">Track keyboard shortcuts (Ctrl+C, etc.)</sys:String>
+    <sys:String x:Key="IgnoreInjectedLabel">Ignore synthetically generated input</sys:String>
+    <sys:String x:Key="IgnoreInjectedHint">Input from automation scripts via SendInput is recorded by default; turn this on to count only physical device input.</sys:String>
+    <sys:String x:Key="DailyGoalLabel">Daily key goal (0 = off)</sys:String>
+    <sys:String x:Key="FlushIntervalLabel">Save interval (seconds)</sys:String>
+    <sys:String x:Key="SectionPrivacy">Privacy pause</sys:String>
+    <sys:String x:Key="PrivacyHint">When any rule below matches, counting stops completely for that period. Rules only read the foreground process name and window title; neither is stored.</sys:String>
+    <sys:String x:Key="PrivacyFilterLabel">Auto-pause on sensitive windows</sys:String>
+    <sys:String x:Key="CaptureClickZonesLabel">Record click heatmap (normalized 20 × 10 grid)</sys:String>
+    <sys:String x:Key="BlockedProcessesLabel">Processes to pause on (without .exe)</sys:String>
+    <sys:String x:Key="Add">Add</sys:String>
+    <sys:String x:Key="Remove">Remove</sys:String>
+    <sys:String x:Key="BlockedTitlesLabel">Window title keywords to pause on</sys:String>
+    <sys:String x:Key="DpiCalibrationTitle">DPI calibration</sys:String>
+    <sys:String x:Key="DpiCalibrationHint">Different mice report different pixel counts for the same physical movement. Move the mouse in a straight line for 10 cm and KeyTrace will derive the conversion factor.</sys:String>
+    <sys:String x:Key="CalibrationSamples">Calibration samples</sys:String>
+    <sys:String x:Key="StartCalibration">Start calibration</sys:String>
+    <sys:String x:Key="FinishCalibration">Finish calibration</sys:String>
+    <sys:String x:Key="Cancel">Cancel</sys:String>
+    <sys:String x:Key="ResetDefault">Reset to default</sys:String>
+    <sys:String x:Key="SectionData">Data</sys:String>
+    <sys:String x:Key="ExportCsv">Export CSV</sys:String>
+    <sys:String x:Key="OpenDataFolder">Open data folder</sys:String>
+    <sys:String x:Key="ClearAllData">Clear all data</sys:String>
+    <sys:String x:Key="SectionAbout">About</sys:String>
+    <sys:String x:Key="AboutPrivacy">Only key codes and mouse distance are recorded — never the content of your input. Data stays in %AppData%\KeyTrace on this PC; nothing is sent over the network.</sys:String>
+    <sys:String x:Key="OpenGithubRepo">Open GitHub repository</sys:String>
+
+</ResourceDictionary>

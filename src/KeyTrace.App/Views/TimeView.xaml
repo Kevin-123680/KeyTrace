@@ -17,30 +17,30 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel>
                     <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitleStyle}" />
-                    <TextBlock Text="看看自己什么时候最活跃" Style="{StaticResource PageSubtitleStyle}" />
+                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource PageSubtitleStyle}" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Style="{StaticResource InsetCardStyle}" Padding="14,8" Margin="0,0,10,0">
                         <StackPanel>
-                            <TextBlock Text="连续使用" Style="{StaticResource MutedStyle}" FontSize="11" />
+                            <TextBlock Text="{DynamicResource CurrentStreak}" Style="{StaticResource MutedStyle}" FontSize="11" />
                             <TextBlock Text="{Binding StreakText}" FontSize="17" FontWeight="SemiBold" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource InsetCardStyle}" Padding="14,8" Margin="0,0,10,0">
                         <StackPanel>
-                            <TextBlock Text="总活跃天数" Style="{StaticResource MutedStyle}" FontSize="11" />
+                            <TextBlock Text="{DynamicResource TotalActiveDays}" Style="{StaticResource MutedStyle}" FontSize="11" />
                             <TextBlock Text="{Binding ActiveDaysText}" FontSize="17" FontWeight="SemiBold" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource InsetCardStyle}" Padding="14,8" Margin="0,0,10,0">
                         <StackPanel>
-                            <TextBlock Text="近 30 天日均" Style="{StaticResource MutedStyle}" FontSize="11" />
+                            <TextBlock Text="{DynamicResource AvgLast30Days}" Style="{StaticResource MutedStyle}" FontSize="11" />
                             <TextBlock Text="{Binding AverageText}" FontSize="17" FontWeight="SemiBold" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource InsetCardStyle}" Padding="14,8">
                         <StackPanel>
-                            <TextBlock Text="深夜占比" Style="{StaticResource MutedStyle}" FontSize="11" />
+                            <TextBlock Text="{DynamicResource LateNightShare}" Style="{StaticResource MutedStyle}" FontSize="11" />
                             <TextBlock Text="{Binding NightText}" FontSize="17" FontWeight="SemiBold" />
                         </StackPanel>
                     </Border>
@@ -51,7 +51,7 @@
             <Border Style="{StaticResource CardStyle}">
                 <StackPanel>
                     <Grid>
-                        <TextBlock Text="一周 24 小时分布" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Text="{DynamicResource Week24Hour}" Style="{StaticResource SectionTitleStyle}" />
                         <TextBlock Text="{Binding WeekRangeText}" Style="{StaticResource MutedStyle}"
                                    HorizontalAlignment="Right" VerticalAlignment="Center" />
                     </Grid>

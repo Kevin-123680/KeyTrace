@@ -19,16 +19,17 @@ public sealed class TimeViewModel : PageViewModel
     private int _monthOffset;
     private string _monthTitle = string.Empty;
     private string _weekRangeText = string.Empty;
-    private string _streakText = "0 天";
-    private string _activeDaysText = "0 天";
+    private string _streakText = "0";
+    private string _activeDaysText = "0";
     private string _bestDayText = "—";
-    private string _averageText = "0 次/天";
+    private string _averageText = "0";
     private string _nightText = "0%";
     private string _monthSummary = string.Empty;
     private bool _hasMonthData;
+    private IReadOnlyList<string> _weekdayHeaders = BuildWeekdayHeaders();
 
     public TimeViewModel(IStatsRepository repository, LiveStatsProvider live, IClock? clock = null)
-        : base("时间分析", "24 小时分布、月历热力图与连续使用天数", "📅")
+        : base("时间分析", "看看自己什么时候最活跃", "📅")
     {
         _repository = repository;
         _live = live;
@@ -48,7 +49,11 @@ public sealed class TimeViewModel : PageViewModel
 
     public IReadOnlyList<string> HourLabels { get; }
 
-    public IReadOnlyList<string> WeekdayHeaders { get; } = new[] { "一", "二", "三", "四", "五", "六", "日" };
+    public IReadOnlyList<string> WeekdayHeaders
+    {
+        get => _weekdayHeaders;
+        private set => SetProperty(ref _weekdayHeaders, value);
+    }
 
     public ICommand PreviousMonthCommand { get; }
 
@@ -126,6 +131,15 @@ public sealed class TimeViewModel : PageViewModel
         BuildMonth(Today);
     }
 
+    protected override void OnLanguageChanged()
+    {
+        WeekdayHeaders = BuildWeekdayHeaders();
+    }
+
+    private static IReadOnlyList<string> BuildWeekdayHeaders() => Loc.IsEnglish
+        ? new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" }
+        : new[] { "一", "二", "三", "四", "五", "六", "日" };
+
     private void GoToNextMonth()
     {
         if (_monthOffset >= 0)
@@ -173,7 +187,12 @@ public sealed class TimeViewModel : PageViewModel
                 WeekHeatCells.Add(new HeatCellViewModel
                 {
                     Background = count == 0 ? HeatPalette.Empty : HeatPalette.ForIntensity(intensity),
-                    Tooltip = $"{Format.ShortDate(date)} {Format.Weekday(date)} {hour:00}:00 · {Format.Number(count)} 次",
+                    Tooltip = Loc.F(
+                        "{0} {1} {2:00}:00 · {3} 次",
+                        Format.ShortDate(date),
+                        Format.Weekday(date),
+                        hour,
+                        Format.Number(count)),
                 });
             }
         }
@@ -186,9 +205,18 @@ public sealed class TimeViewModel : PageViewModel
         var firstOfMonth = new DateOnly(today.Year, today.Month, 1).AddMonths(_monthOffset);
         var lastOfMonth = firstOfMonth.AddMonths(1).AddDays(-1);
 
-        MonthTitle = firstOfMonth.Year == today.Year
-            ? $"{firstOfMonth.Month} 月" + (_monthOffset == 0 ? " · 本月" : string.Empty)
-            : $"{firstOfMonth.Year} 年 {firstOfMonth.Month} 月";
+        if (Loc.IsEnglish)
+        {
+            MonthTitle = firstOfMonth.Year == today.Year
+                ? Format.MonthName(firstOfMonth) + (_monthOffset == 0 ? " · This month" : string.Empty)
+                : Format.MonthName(firstOfMonth) + $" {firstOfMonth.Year}";
+        }
+        else
+        {
+            MonthTitle = firstOfMonth.Year == today.Year
+                ? $"{firstOfMonth.Month} 月" + (_monthOffset == 0 ? " · 本月" : string.Empty)
+                : $"{firstOfMonth.Year} 年 {firstOfMonth.Month} 月";
+        }
 
         var daily = new Dictionary<DateOnly, int>();
         foreach (var stat in _repository.GetDailyRange(firstOfMonth, lastOfMonth))
@@ -207,8 +235,8 @@ public sealed class TimeViewModel : PageViewModel
 
         HasMonthData = max > 0;
         MonthSummary = monthTotal == 0
-            ? "本月还没有记录"
-            : $"本月合计 {Format.Number(monthTotal)} 次按键 · 活跃 {activeDays} 天";
+            ? Loc.T("本月还没有记录")
+            : Loc.F("本月合计 {0} 次按键 · 活跃 {1} 天", Format.Number(monthTotal), activeDays);
 
         var leading = (((int)firstOfMonth.DayOfWeek + 6) % 7);
         var cursor = firstOfMonth.AddDays(-leading);
@@ -242,7 +270,7 @@ public sealed class TimeViewModel : PageViewModel
                 HasData = count > 0,
                 Background = count == 0 ? HeatPalette.Empty : HeatPalette.ForIntensity(intensity),
                 Foreground = count == 0 ? UiBrushes.TextMuted : UiBrushes.TextPrimary,
-                Tooltip = $"{date.Month} 月 {date.Day} 日 · {Format.Number(count)} 次按键",
+                Tooltip = Loc.F("{0} · {1} 次按键", Format.MonthDay(date), Format.Number(count)),
             });
         }
     }
@@ -253,14 +281,14 @@ public sealed class TimeViewModel : PageViewModel
         var active = recent.Where(static day => day.Keys > 0).ToList();
         var best = recent.OrderByDescending(static day => day.Keys).FirstOrDefault();
 
-        StreakText = $"{_live.GetStreak()} 天";
-        ActiveDaysText = $"{_live.GetTotals().ActiveDays} 天";
+        StreakText = Format.Days(_live.GetStreak());
+        ActiveDaysText = Format.Days(_live.GetTotals().ActiveDays);
         BestDayText = best is null || best.Keys == 0
             ? "—"
-            : $"{Format.ShortDate(best.Date)} · {Format.Number(best.Keys)} 次";
+            : Loc.F("{0} · {1} 次", Format.ShortDate(best.Date), Format.Number(best.Keys));
         AverageText = active.Count == 0
-            ? "0 次/天"
-            : Format.Number(active.Sum(static day => day.Keys) / active.Count) + " 次/天";
+            ? Loc.T("0 次/天")
+            : Loc.F("{0} 次/天", Format.Number(active.Sum(static day => day.Keys) / active.Count));
 
         var lastWeek = _repository.GetHourlyRange(today.AddDays(-6), today);
         var totalKeys = lastWeek.Sum(static item => item.KeyCount);

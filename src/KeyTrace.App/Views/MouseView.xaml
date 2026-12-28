@@ -20,7 +20,7 @@
                     <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitleStyle}" />
                     <TextBlock Text="{Binding CalibrationText}" Style="{StaticResource PageSubtitleStyle}" />
                 </StackPanel>
-                <Button Grid.Column="1" Content="去校准 DPI" Style="{StaticResource GhostButton}"
+                <Button Grid.Column="1" Content="{DynamicResource GoCalibrateDpi}" Style="{StaticResource GhostButton}"
                         Command="{Binding OpenCalibrationCommand}" VerticalAlignment="Center" />
             </Grid>
 
@@ -41,24 +41,24 @@
                                 <ColumnDefinition />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="近 7 天鼠标里程" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="{DynamicResource WeekMouseDistance}" Style="{StaticResource SectionTitleStyle}" />
                             <TextBlock Grid.Column="1" Text="{Binding WeekRangeText}" Style="{StaticResource MutedStyle}"
                                        VerticalAlignment="Center" />
                         </Grid>
                         <controls:LineChart Grid.Row="1" Margin="0,14,0,0"
                                             Values="{Binding WeekSeries}"
                                             Labels="{Binding WeekLabels}"
-                                            EmptyText="还没有鼠标移动数据" />
+                                            EmptyText="{DynamicResource NoMouseMoveData}" />
                     </Grid>
                 </Border>
 
                 <Border Grid.Column="1" Style="{StaticResource CardStyle}">
                     <StackPanel>
-                        <TextBlock Text="今日点击构成" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Text="{DynamicResource TodayClickBreakdown}" Style="{StaticResource SectionTitleStyle}" />
                         <Grid Height="180" Margin="0,8,0,0">
                             <controls:DonutChart Segments="{Binding Segments}"
                                                  CenterText="{Binding TodayMetersText}"
-                                                 CenterCaption="今日移动"
+                                                 CenterCaption="{DynamicResource TodayMovement}"
                                                  Thickness="16" />
                         </Grid>
                         <Grid Margin="0,4,0,0">
@@ -68,15 +68,15 @@
                                 <ColumnDefinition />
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="左键" Style="{StaticResource MutedStyle}" FontSize="11" HorizontalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource LeftButton}" Style="{StaticResource MutedStyle}" FontSize="11" HorizontalAlignment="Center" />
                                 <TextBlock Text="{Binding LeftText}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
                             </StackPanel>
                             <StackPanel Grid.Column="1">
-                                <TextBlock Text="右键" Style="{StaticResource MutedStyle}" FontSize="11" HorizontalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource RightButton}" Style="{StaticResource MutedStyle}" FontSize="11" HorizontalAlignment="Center" />
                                 <TextBlock Text="{Binding RightText}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="中键" Style="{StaticResource MutedStyle}" FontSize="11" HorizontalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource MiddleButton}" Style="{StaticResource MutedStyle}" FontSize="11" HorizontalAlignment="Center" />
                                 <TextBlock Text="{Binding MiddleText}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
                             </StackPanel>
                         </Grid>
@@ -93,33 +93,33 @@
                 </Grid.ColumnDefinitions>
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,14,0">
                     <StackPanel>
-                        <TextBlock Text="今日移动" Style="{StaticResource LabelStyle}" />
+                        <TextBlock Text="{DynamicResource TodayMovement}" Style="{StaticResource LabelStyle}" />
                         <TextBlock Text="{Binding TodayMetersText}" Style="{StaticResource StatValueStyle}" />
                         <TextBlock Text="{Binding PixelsText}" Style="{StaticResource MutedStyle}" Margin="0,4,0,0" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="0,0,14,0">
                     <StackPanel>
-                        <TextBlock Text="本周累计" Style="{StaticResource LabelStyle}" />
+                        <TextBlock Text="{DynamicResource WeekTotal}" Style="{StaticResource LabelStyle}" />
                         <TextBlock Text="{Binding WeekMetersText}" Style="{StaticResource StatValueStyle}" />
-                        <TextBlock Text="近 7 天" Style="{StaticResource MutedStyle}" Margin="0,4,0,0" />
+                        <TextBlock Text="{DynamicResource Last7Days}" Style="{StaticResource MutedStyle}" Margin="0,4,0,0" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource CardStyle}" Margin="0,0,14,0">
                     <StackPanel>
-                        <TextBlock Text="近 30 天" Style="{StaticResource LabelStyle}" />
+                        <TextBlock Text="{DynamicResource Last30Days}" Style="{StaticResource LabelStyle}" />
                         <TextBlock Text="{Binding MonthMetersText}" Style="{StaticResource StatValueStyle}" />
-                        <TextBlock Text="{Binding AverageText, StringFormat='日均 {0}'}" Style="{StaticResource MutedStyle}" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding AverageCaption}" Style="{StaticResource MutedStyle}" Margin="0,4,0,0" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="3" Style="{StaticResource CardStyle}" Margin="0,0,14,0">
                     <StackPanel>
-                        <TextBlock Text="滚轮" Style="{StaticResource LabelStyle}" />
+                        <TextBlock Text="{DynamicResource ScrollWheel}" Style="{StaticResource LabelStyle}" />
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{Binding ScrollText}" Style="{StaticResource StatValueStyle}" />
-                            <TextBlock Text="格" Style="{StaticResource StatUnitStyle}" />
+                            <TextBlock Text="{DynamicResource Notches}" Style="{StaticResource StatUnitStyle}" />
                         </StackPanel>
-                        <TextBlock Text="今日累计" Style="{StaticResource MutedStyle}" Margin="0,4,0,0" />
+                        <TextBlock Text="{DynamicResource TodayTotal}" Style="{StaticResource MutedStyle}" Margin="0,4,0,0" />
                     </StackPanel>
                 </Border>
             </Grid>
@@ -127,8 +127,8 @@
             <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                 <StackPanel>
                     <Grid>
-                        <TextBlock Text="点击热区（近 30 天）" Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Text="按屏幕 5% × 10% 网格归一化，不记录精确坐标" Style="{StaticResource MutedStyle}"
+                        <TextBlock Text="{DynamicResource ClickHeatmapTitle}" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Text="{DynamicResource ClickHeatmapHint}" Style="{StaticResource MutedStyle}"
                                    HorizontalAlignment="Right" VerticalAlignment="Center" />
                     </Grid>
 

@@ -75,14 +75,30 @@ public sealed class KeyboardViewModel : PageViewModel
     public string PeakWpmText
     {
         get => _peakWpmText;
-        private set => SetProperty(ref _peakWpmText, value);
+        private set
+        {
+            if (SetProperty(ref _peakWpmText, value))
+            {
+                OnPropertyChanged(nameof(PeakWpmBadgeText));
+            }
+        }
     }
+
+    public string PeakWpmBadgeText => Loc.F("峰值 {0}", PeakWpmText);
 
     public string TopKeyText
     {
         get => _topKeyText;
-        private set => SetProperty(ref _topKeyText, value);
+        private set
+        {
+            if (SetProperty(ref _topKeyText, value))
+            {
+                OnPropertyChanged(nameof(TopKeyBadgeText));
+            }
+        }
     }
+
+    public string TopKeyBadgeText => Loc.F("最高：{0}", TopKeyText);
 
     public string RangeText
     {

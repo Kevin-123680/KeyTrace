@@ -34,7 +34,7 @@ public sealed class MouseViewModel : PageViewModel
     private string _weekRangeText = string.Empty;
     private bool _hasClickZones;
     private bool _hasData;
-    private string _zoneEmptyText = "在设置中开启「记录点击热区」后，这里会显示点击分布";
+    private string _zoneEmptyText = Loc.T("在设置中开启「记录点击热区」后，这里会显示点击分布");
 
     public MouseViewModel(
         IStatsRepository repository,
@@ -97,8 +97,16 @@ public sealed class MouseViewModel : PageViewModel
     public string AverageText
     {
         get => _averageText;
-        private set => SetProperty(ref _averageText, value);
+        private set
+        {
+            if (SetProperty(ref _averageText, value))
+            {
+                OnPropertyChanged(nameof(AverageCaption));
+            }
+        }
     }
+
+    public string AverageCaption => Loc.F("日均 {0}", AverageText);
 
     public string LeftText
     {
@@ -172,12 +180,15 @@ public sealed class MouseViewModel : PageViewModel
         RightText = Format.Number(live.RightClicks);
         MiddleText = Format.Number(live.MiddleClicks);
         ScrollText = Format.Number(live.ScrollSteps);
-        CalibrationText = $"当前换算：{metersPerPixel * 1000:0.000} 毫米/像素 · 约 {(metersPerPixel > 0 ? 0.0254 / metersPerPixel : 0):0} DPI";
+        CalibrationText = Loc.F(
+            "当前换算：{0:0.000} 毫米/像素 · 约 {1:0} DPI",
+            metersPerPixel * 1000,
+            metersPerPixel > 0 ? 0.0254 / metersPerPixel : 0);
         HasData = live.TotalClicks > 0 || live.MousePixels > 0;
 
         var week = _live.GetRecentDays(7);
         WeekSeries = week.Select(day => day.MousePixels * metersPerPixel).ToArray();
-        WeekLabels = week.Select(static day => Format.Weekday(day.Date)[1..]).ToArray();
+        WeekLabels = week.Select(static day => Format.WeekdayShort(day.Date)).ToArray();
         WeekRangeText = $"{Format.ShortDate(week[0].Date)} — {Format.ShortDate(week[^1].Date)}";
 
         var weekMeters = week.Sum(static day => day.MousePixels) * metersPerPixel;
@@ -190,9 +201,9 @@ public sealed class MouseViewModel : PageViewModel
 
         Segments = new[]
         {
-            new DonutSegment { Label = "左键", Value = live.LeftClicks, Brush = UiBrushes.Accent },
-            new DonutSegment { Label = "右键", Value = live.RightClicks, Brush = UiBrushes.Warning },
-            new DonutSegment { Label = "中键", Value = live.MiddleClicks, Brush = UiBrushes.Violet },
+            new DonutSegment { Label = Loc.T("左键"), Value = live.LeftClicks, Brush = UiBrushes.Accent },
+            new DonutSegment { Label = Loc.T("右键"), Value = live.RightClicks, Brush = UiBrushes.Warning },
+            new DonutSegment { Label = Loc.T("中键"), Value = live.MiddleClicks, Brush = UiBrushes.Violet },
         };
 
         BuildZones(today);
@@ -211,10 +222,18 @@ public sealed class MouseViewModel : PageViewModel
 
         Segments = new[]
         {
-            new DonutSegment { Label = "左键", Value = live.LeftClicks, Brush = UiBrushes.Accent },
-            new DonutSegment { Label = "右键", Value = live.RightClicks, Brush = UiBrushes.Warning },
-            new DonutSegment { Label = "中键", Value = live.MiddleClicks, Brush = UiBrushes.Violet },
+            new DonutSegment { Label = Loc.T("左键"), Value = live.LeftClicks, Brush = UiBrushes.Accent },
+            new DonutSegment { Label = Loc.T("右键"), Value = live.RightClicks, Brush = UiBrushes.Warning },
+            new DonutSegment { Label = Loc.T("中键"), Value = live.MiddleClicks, Brush = UiBrushes.Violet },
         };
+    }
+
+    protected override void OnLanguageChanged()
+    {
+        if (!_settings.Current.CaptureClickZones)
+        {
+            ZoneEmptyText = Loc.T("在设置中开启「记录点击热区」后，这里会显示点击分布");
+        }
     }
 
     private void BuildZones(DateOnly today)
@@ -224,7 +243,7 @@ public sealed class MouseViewModel : PageViewModel
         if (!_settings.Current.CaptureClickZones)
         {
             HasClickZones = false;
-            ZoneEmptyText = "在设置中开启「记录点击热区」后，这里会显示点击分布";
+            ZoneEmptyText = Loc.T("在设置中开启「记录点击热区」后，这里会显示点击分布");
             return;
         }
 
@@ -232,7 +251,7 @@ public sealed class MouseViewModel : PageViewModel
         if (zones.Count == 0)
         {
             HasClickZones = true;
-            ZoneEmptyText = "还没有记录到点击位置";
+            ZoneEmptyText = Loc.T("还没有记录到点击位置");
             return;
         }
 
@@ -256,7 +275,13 @@ public sealed class MouseViewModel : PageViewModel
             ZoneCells.Add(new HeatCellViewModel
             {
                 Background = count == 0 ? HeatPalette.Empty : HeatPalette.ForIntensity(intensity),
-                Tooltip = $"横向 {column * 5}-{(column + 1) * 5}% · 纵向 {row * 10}-{(row + 1) * 10}% · {Format.Number(count)} 次",
+                Tooltip = Loc.F(
+                    "横向 {0}-{1}% · 纵向 {2}-{3}% · {4} 次",
+                    column * 5,
+                    (column + 1) * 5,
+                    row * 10,
+                    (row + 1) * 10,
+                    Format.Number(count)),
             });
         }
 

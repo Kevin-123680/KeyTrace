@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using KeyTrace.App.Infrastructure;
 
 namespace KeyTrace.App.Controls;
 
@@ -106,7 +107,7 @@ public sealed class DonutChart : FrameworkElement
         }
         else
         {
-            ChartHelper.DrawText(context, "暂无点击", new Point(center.X, center.Y - 7), ChartHelper.EmptyBrush, 11, dpi, center: true);
+            ChartHelper.DrawText(context, Loc.T("暂无点击"), new Point(center.X, center.Y - 7), ChartHelper.EmptyBrush, 11, dpi, center: true);
         }
 
         if (total > 0)

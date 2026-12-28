@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
+using KeyTrace.App.Infrastructure;
 
 namespace KeyTrace.App.Controls;
 
@@ -56,7 +57,7 @@ internal static class ChartHelper
 
     internal static void DrawEmpty(DrawingContext context, string? text, double width, double height, double pixelsPerDip)
     {
-        var formatted = Text(string.IsNullOrWhiteSpace(text) ? "暂无数据" : text, 12, EmptyBrush, pixelsPerDip);
+        var formatted = Text(string.IsNullOrWhiteSpace(text) ? Loc.T("暂无数据") : text, 12, EmptyBrush, pixelsPerDip);
         context.DrawText(formatted, new Point((width - formatted.Width) / 2, (height - formatted.Height) / 2));
     }
 }

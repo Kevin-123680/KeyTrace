@@ -61,6 +61,7 @@ It **does not know what you type** — it only records counts of Windows virtual
 - When the foreground window matches a sensitive process or keyword, recording stays **completely silent for the entire period** (KeePass, 1Password, Bitwarden, and others are included by default)
 - One-click CSV export / one-click data wipe
 - Launch at startup; closing the window minimizes to the tray
+- Simplified Chinese / English interface switch (available in Settings, applies immediately and saves automatically)
 - Single-file exe; the target machine does not need .NET installed
 
 ---
@@ -277,7 +278,8 @@ No. Global low-level hooks, WPF, and registry autostart are all Windows-specific
 ## Roadmap
 
 - [ ] Per-application statistics (optional process-name allowlist; window titles still not recorded)
-- [ ] More languages (English / Japanese)
+- [x] Chinese / English interface switch (toggle in Settings; Chinese by default)
+- [ ] Japanese interface
 - [ ] Data import / multi-device merge (manual export and import)
 - [ ] More detailed achievements and weekly share cards
 - [ ] Code signing and installer

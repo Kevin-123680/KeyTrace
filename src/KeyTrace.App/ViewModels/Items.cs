@@ -6,20 +6,30 @@ namespace KeyTrace.App.ViewModels;
 /// <summary>概览页的大数字卡片。</summary>
 public sealed class StatCardViewModel : ObservableObject
 {
+    private string _title;
+    private string _unit;
     private string _value = "0";
     private string _caption = string.Empty;
 
     public StatCardViewModel(string title, string unit, string glyph, Brush accent)
     {
-        Title = title;
-        Unit = unit;
+        _title = title;
+        _unit = unit;
         Glyph = glyph;
         Accent = accent;
     }
 
-    public string Title { get; }
+    public string Title
+    {
+        get => _title;
+        set => SetProperty(ref _title, value);
+    }
 
-    public string Unit { get; }
+    public string Unit
+    {
+        get => _unit;
+        set => SetProperty(ref _unit, value);
+    }
 
     public string Glyph { get; }
 
@@ -69,7 +79,9 @@ public sealed class AchievementItemViewModel
 
     public required Brush Foreground { get; init; }
 
-    public string Tooltip => IsUnlocked ? $"已解锁 · {Title}" : $"未解锁 · {Description}";
+    public string Tooltip => IsUnlocked
+        ? Loc.F("已解锁 · {0}", Title)
+        : Loc.F("未解锁 · {0}", Description);
 }
 
 /// <summary>键盘热图上的一个键。</summary>
@@ -89,7 +101,7 @@ public sealed class KeyHeatItemViewModel
 
     public required Brush Border { get; init; }
 
-    public string Tooltip => Count > 0 ? $"{Label} · {Format.Number(Count)} 次" : $"{Label} · 未使用";
+    public string Tooltip => Loc.F(Count > 0 ? "{0} · {1} 次" : "{0} · 未使用", Label, Format.Number(Count));
 }
 
 /// <summary>横向排行条（Top 按键 / 快捷键）。</summary>
@@ -103,7 +115,7 @@ public sealed class RankBarItemViewModel
 
     public required double Ratio { get; init; }
 
-    public string CountText => Format.Number(Count) + " 次";
+    public string CountText => Loc.F("{0} 次", Format.Number(Count));
 }
 
 /// <summary>7 × 24 热力网格的一个格子。</summary>

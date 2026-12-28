@@ -31,6 +31,7 @@ public sealed class SettingsViewModel : PageViewModel
     private bool _syncing;
 
     private bool _isPaused;
+    private bool _isEnglish;
     private bool _startWithWindows;
     private bool _minimizeToTray;
     private bool _privacyFilterEnabled;
@@ -42,7 +43,7 @@ public sealed class SettingsViewModel : PageViewModel
 
     private bool _isCalibrating;
     private string _calibrationPixelsText = "0 px";
-    private string _calibrationHint = "把鼠标沿直线划过 10 厘米后点击「完成校准」";
+    private string _calibrationHint = Loc.T("把鼠标沿直线划过 10 厘米后点击「完成校准」");
     private bool _canCompleteCalibration;
     private string _metersPerPixelText = string.Empty;
     private string _dpiText = string.Empty;
@@ -124,11 +125,33 @@ public sealed class SettingsViewModel : PageViewModel
 
     public ObservableCollection<string> BlockedTitles { get; } = new();
 
-    public string VersionText => $"版本 {AppInfo.Version}";
+    public string VersionText => Loc.F("版本 {0}", AppInfo.Version);
 
     public string DataPathText => AppPaths.RootDirectory;
 
     public string RepositoryUrl => AppInfo.RepositoryUrl;
+
+    public bool IsEnglish
+    {
+        get => _isEnglish;
+        set
+        {
+            if (!SetProperty(ref _isEnglish, value) || _syncing)
+            {
+                return;
+            }
+
+            if (Apply(settings => settings.Language = value ? AppSettings.LanguageEnglish : AppSettings.LanguageChinese))
+            {
+                SetStatus(Loc.T("界面语言已切换，设置已保存。"), UiBrushes.TextSecondary);
+            }
+            else
+            {
+                _isEnglish = !value;
+                OnPropertyChanged(nameof(IsEnglish));
+            }
+        }
+    }
 
     public bool IsPaused
     {
@@ -141,7 +164,9 @@ public sealed class SettingsViewModel : PageViewModel
             }
 
             Apply(settings => settings.CollectionPaused = value);
-            SetStatus(value ? "已暂停采集，所有输入都不会再被计数。" : "已恢复采集。", UiBrushes.TextSecondary);
+            SetStatus(
+                value ? Loc.T("已暂停采集，所有输入都不会再被计数。") : Loc.T("已恢复采集。"),
+                UiBrushes.TextSecondary);
         }
     }
 
@@ -158,13 +183,15 @@ public sealed class SettingsViewModel : PageViewModel
             if (_startup.TrySetEnabled(value, out var error))
             {
                 Apply(settings => settings.StartWithWindows = value);
-                SetStatus(value ? "已加入开机自启。" : "已取消开机自启。", UiBrushes.TextSecondary);
+                SetStatus(
+                    value ? Loc.T("已加入开机自启。") : Loc.T("已取消开机自启。"),
+                    UiBrushes.TextSecondary);
             }
             else
             {
                 _startWithWindows = !value;
                 OnPropertyChanged(nameof(StartWithWindows));
-                SetStatus(error ?? "无法修改开机自启。", UiBrushes.Danger);
+                SetStatus(error is not null ? Loc.T(error) : Loc.T("无法修改开机自启。"), UiBrushes.Danger);
             }
         }
     }
@@ -341,22 +368,24 @@ public sealed class SettingsViewModel : PageViewModel
         return Task.CompletedTask;
     }
 
-    private void Apply(Action<AppSettings> mutate)
+    private bool Apply(Action<AppSettings> mutate)
     {
         if (_syncing)
         {
-            return;
+            return false;
         }
 
         try
         {
             _settings.Update(mutate);
             UpdateCalibrationTexts();
+            return true;
         }
         catch (Exception ex)
         {
             _logger.Error("保存设置失败。", ex);
-            SetStatus("保存设置失败：" + ex.Message, UiBrushes.Danger);
+            SetStatus(Loc.F("保存设置失败：{0}", ex.Message), UiBrushes.Danger);
+            return false;
         }
     }
 
@@ -368,6 +397,7 @@ public sealed class SettingsViewModel : PageViewModel
         try
         {
             _isPaused = settings.CollectionPaused;
+            _isEnglish = settings.Language == AppSettings.LanguageEnglish;
             _startWithWindows = _startup.IsEnabled;
             _minimizeToTray = settings.MinimizeToTray;
             _privacyFilterEnabled = settings.PrivacyFilterEnabled;
@@ -384,6 +414,7 @@ public sealed class SettingsViewModel : PageViewModel
 
         OnPropertyChanged(
             nameof(IsPaused),
+            nameof(IsEnglish),
             nameof(StartWithWindows),
             nameof(MinimizeToTray),
             nameof(PrivacyFilterEnabled),
@@ -400,9 +431,9 @@ public sealed class SettingsViewModel : PageViewModel
     private void UpdateCalibrationTexts()
     {
         var metersPerPixel = _settings.Current.MetersPerPixel;
-        MetersPerPixelText = $"{metersPerPixel * 1000:0.###} 毫米/像素";
+        MetersPerPixelText = Loc.F("{0:0.###} 毫米/像素", metersPerPixel * 1000);
         var dpi = metersPerPixel > 0 ? 0.0254 / metersPerPixel : 0;
-        DpiText = $"约 {dpi:0} DPI（等效）";
+        DpiText = Loc.F("约 {0:0} DPI（等效）", dpi);
     }
 
     private void UpdateDatabaseInfo()
@@ -412,13 +443,31 @@ public sealed class SettingsViewModel : PageViewModel
             var info = new FileInfo(AppPaths.DatabaseFile);
             var sizeKb = info.Exists ? Math.Max(1, info.Length / 1024) : 0;
             var totals = _repository.GetTotals();
-            DatabaseInfoText = $"数据库 {sizeKb} KB · {totals.ActiveDays} 天记录 · 累计 {Format.Number(totals.TotalKeys)} 次按键";
+            DatabaseInfoText = Loc.F(
+                "数据库 {0} KB · {1} 天记录 · 累计 {2} 次按键",
+                sizeKb,
+                totals.ActiveDays,
+                Format.Number(totals.TotalKeys));
         }
         catch (Exception ex)
         {
             _logger.Warn("读取数据库信息失败。", ex);
-            DatabaseInfoText = "无法读取数据库信息";
+            DatabaseInfoText = Loc.T("无法读取数据库信息");
         }
+    }
+
+    protected override void OnLanguageChanged()
+    {
+        UpdateCalibrationHint();
+        UpdateCalibrationTexts();
+        UpdateDatabaseInfo();
+    }
+
+    private void UpdateCalibrationHint()
+    {
+        CalibrationHint = Loc.T(IsCalibrating
+            ? "现在把鼠标沿直线划过 10 厘米（任意方向），然后点「完成校准」"
+            : "把鼠标沿直线划过 10 厘米后点击「完成校准」");
     }
 
     private void StartCalibration()
@@ -428,9 +477,9 @@ public sealed class SettingsViewModel : PageViewModel
         IsCalibrating = true;
         CanCompleteCalibration = false;
         CalibrationPixelsText = "0 px";
-        CalibrationHint = "现在把鼠标沿直线划过 10 厘米（任意方向），然后点「完成校准」";
+        UpdateCalibrationHint();
         _calibrationTimer.Start();
-        SetStatus("校准中：请划出 10 厘米。", UiBrushes.Accent);
+        SetStatus(Loc.T("校准中：请划出 10 厘米。"), UiBrushes.Accent);
     }
 
     private void OnCalibrationTick(object? sender, EventArgs e)
@@ -442,7 +491,7 @@ public sealed class SettingsViewModel : PageViewModel
             return;
         }
 
-        CalibrationPixelsText = $"{session.AccumulatedPixels:0} px · {session.SampleCount} 个采样点";
+        CalibrationPixelsText = Loc.F("{0:0} px · {1} 个采样点", session.AccumulatedPixels, session.SampleCount);
         CanCompleteCalibration = session.IsReady;
         (CompleteCalibrationCommand as RelayCommand)?.RaiseCanExecuteChanged();
     }
@@ -452,7 +501,7 @@ public sealed class SettingsViewModel : PageViewModel
         var session = _session;
         if (session is null || !session.IsReady)
         {
-            SetStatus("位移太短，请再划满 10 厘米。", UiBrushes.Warning);
+            SetStatus(Loc.T("位移太短，请再划满 10 厘米。"), UiBrushes.Warning);
             return;
         }
 
@@ -462,13 +511,18 @@ public sealed class SettingsViewModel : PageViewModel
         UpdateCalibrationTexts();
 
         var dpi = 0.0254 / metersPerPixel;
-        SetStatus($"校准完成：{metersPerPixel * 1000:0.###} 毫米/像素（约 {dpi:0} DPI），历史数据也会按新比例重新换算。", UiBrushes.Success);
+        SetStatus(
+            Loc.F(
+                "校准完成：{0:0.###} 毫米/像素（约 {1:0} DPI），历史数据也会按新比例重新换算。",
+                metersPerPixel * 1000,
+                dpi),
+            UiBrushes.Success);
     }
 
     private void CancelCalibration()
     {
         StopCalibration();
-        SetStatus("已取消校准。", UiBrushes.TextSecondary);
+        SetStatus(Loc.T("已取消校准。"), UiBrushes.TextSecondary);
     }
 
     private void StopCalibration()
@@ -478,7 +532,7 @@ public sealed class SettingsViewModel : PageViewModel
         _session = null;
         IsCalibrating = false;
         CanCompleteCalibration = false;
-        CalibrationHint = "把鼠标沿直线划过 10 厘米后点击「完成校准」";
+        UpdateCalibrationHint();
         RaiseCalibrationCommands();
     }
 
@@ -486,7 +540,7 @@ public sealed class SettingsViewModel : PageViewModel
     {
         _settings.SetMetersPerPixel(CalibrationProfile.DefaultMetersPerPixel);
         UpdateCalibrationTexts();
-        SetStatus("已恢复为 96 DPI 的默认换算。", UiBrushes.TextSecondary);
+        SetStatus(Loc.T("已恢复为 96 DPI 的默认换算。"), UiBrushes.TextSecondary);
     }
 
     private void RaiseCalibrationCommands()
@@ -575,7 +629,7 @@ public sealed class SettingsViewModel : PageViewModel
 
     private void ExportData()
     {
-        var folder = _dialogs.PickFolder("选择导出 CSV 的目录");
+        var folder = _dialogs.PickFolder(Loc.T("选择导出 CSV 的目录"));
         if (string.IsNullOrWhiteSpace(folder))
         {
             return;
@@ -585,18 +639,20 @@ public sealed class SettingsViewModel : PageViewModel
         {
             _collection.Flush();
             var files = CsvExporter.ExportAll(_repository, folder, DateTimeOffset.Now);
-            SetStatus($"已导出 {files.Count} 个 CSV 文件到：{folder}", UiBrushes.Success);
+            SetStatus(Loc.F("已导出 {0} 个 CSV 文件到：{1}", files.Count, folder), UiBrushes.Success);
         }
         catch (Exception ex)
         {
             _logger.Error("导出 CSV 失败。", ex);
-            SetStatus("导出失败：" + ex.Message, UiBrushes.Danger);
+            SetStatus(Loc.F("导出失败：{0}", ex.Message), UiBrushes.Danger);
         }
     }
 
     private void ClearData()
     {
-        if (!_dialogs.Confirm("清空数据", "将删除本机所有按键、鼠标统计与成就记录，且不可恢复。\n\n确定要继续吗？"))
+        if (!_dialogs.Confirm(
+                Loc.T("清空数据"),
+                Loc.T("将删除本机所有按键、鼠标统计与成就记录，且不可恢复。\n\n确定要继续吗？")))
         {
             return;
         }
@@ -607,12 +663,12 @@ public sealed class SettingsViewModel : PageViewModel
             _repository.ClearAll();
             _collection.Aggregator.Reset();
             UpdateDatabaseInfo();
-            SetStatus("已清空所有本地统计数据。", UiBrushes.Success);
+            SetStatus(Loc.T("已清空所有本地统计数据。"), UiBrushes.Success);
         }
         catch (Exception ex)
         {
             _logger.Error("清空数据失败。", ex);
-            SetStatus("清空失败：" + ex.Message, UiBrushes.Danger);
+            SetStatus(Loc.F("清空失败：{0}", ex.Message), UiBrushes.Danger);
         }
     }
 
@@ -629,7 +685,7 @@ public sealed class SettingsViewModel : PageViewModel
         }
         catch (Exception ex)
         {
-            SetStatus("无法打开目录：" + ex.Message, UiBrushes.Danger);
+            SetStatus(Loc.F("无法打开目录：{0}", ex.Message), UiBrushes.Danger);
         }
     }
 
@@ -645,7 +701,7 @@ public sealed class SettingsViewModel : PageViewModel
         }
         catch (Exception ex)
         {
-            SetStatus("无法打开链接：" + ex.Message, UiBrushes.Danger);
+            SetStatus(Loc.F("无法打开链接：{0}", ex.Message), UiBrushes.Danger);
         }
     }
 

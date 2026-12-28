@@ -40,7 +40,7 @@ public sealed class LineChart : FrameworkElement
         nameof(EmptyText),
         typeof(string),
         typeof(LineChart),
-        new FrameworkPropertyMetadata("暂无数据", FrameworkPropertyMetadataOptions.AffectsRender));
+        new FrameworkPropertyMetadata(string.Empty, FrameworkPropertyMetadataOptions.AffectsRender));
 
     public IReadOnlyList<double>? Values
     {

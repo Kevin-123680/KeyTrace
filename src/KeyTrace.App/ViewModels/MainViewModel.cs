@@ -23,7 +23,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private readonly SettingsViewModel _settingsPage;
 
     private PageViewModel _currentPage;
-    private string _statusText = "正在启动";
+    private string _statusText = Loc.T("正在启动");
     private Brush _statusBrush = UiBrushes.TextSecondary;
     private string _statusDetail = string.Empty;
     private string _todayKeysText = "0";
@@ -66,6 +66,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         };
         _timer.Tick += OnTick;
         _timer.Start();
+        Loc.LanguageChanged += OnLanguageChanged;
     }
 
     /// <summary>请求显示主窗口（托盘菜单 / 第二实例唤起）。</summary>
@@ -90,7 +91,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         set
         {
             _tray = value;
-            _tray?.SetPaused(IsPaused);
+            _tray?.ApplyLanguage(IsPaused);
         }
     }
 
@@ -166,7 +167,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public bool HasLoadError => !string.IsNullOrEmpty(_loadError);
 
-    public string FooterText => $"键迹 KeyTrace · v{AppInfo.Version} · 数据仅保存在本机";
+    public string FooterText => Loc.F("键迹 KeyTrace · v{0} · 数据仅保存在本机", AppInfo.Version);
 
     public void Initialize()
     {
@@ -178,6 +179,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         _timer.Stop();
         _timer.Tick -= OnTick;
+        Loc.LanguageChanged -= OnLanguageChanged;
     }
 
     private void OnTick(object? sender, EventArgs e)
@@ -193,11 +195,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             var live = _live.GetToday();
             UpdateStatus(live);
             _currentPage.OnLiveTick(live);
-
-            _tray?.SetTooltip(
-                $"键迹 KeyTrace\n今日按键 {Format.Number(live.TotalKeys)} 次\n" +
-                $"鼠标 {Format.Distance(live.Meters)} · 点击 {Format.Number(live.TotalClicks)} 次\n" +
-                $"活跃 {Format.Duration(live.ActiveMinutes)}");
+            UpdateTrayTooltip(live);
         }
         catch (Exception ex)
         {
@@ -216,27 +214,60 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         if (!_collection.IsRunning)
         {
-            StatusText = "采集未运行";
+            StatusText = Loc.T("采集未运行");
             StatusBrush = UiBrushes.Danger;
         }
         else if (IsPaused)
         {
-            StatusText = "已暂停";
+            StatusText = Loc.T("已暂停");
             StatusBrush = UiBrushes.TextSecondary;
         }
         else if (IsPrivacySuppressed)
         {
-            StatusText = "隐私静默中";
+            StatusText = Loc.T("隐私静默中");
             StatusBrush = UiBrushes.Warning;
         }
         else
         {
-            StatusText = "正在记录";
+            StatusText = Loc.T("正在记录");
             StatusBrush = UiBrushes.Success;
         }
 
         TodayKeysText = Format.Number(live.TotalKeys);
-        StatusDetail = $"今日 {TodayKeysText} 次 · {Format.Distance(live.Meters)}";
+        StatusDetail = Loc.F("今日 {0} 次 · {1}", TodayKeysText, Format.Distance(live.Meters));
+    }
+
+    private void UpdateTrayTooltip(TodayLive live)
+    {
+        _tray?.SetTooltip(Loc.F(
+            "键迹 KeyTrace\n今日按键 {0} 次\n鼠标 {1} · 点击 {2} 次\n活跃 {3}",
+            Format.Number(live.TotalKeys),
+            Format.Distance(live.Meters),
+            Format.Number(live.TotalClicks),
+            Format.Duration(live.ActiveMinutes)));
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is not null && !dispatcher.CheckAccess())
+        {
+            dispatcher.BeginInvoke(new Action(() => OnLanguageChanged(sender, e)));
+            return;
+        }
+
+        foreach (var page in Pages)
+        {
+            page.RefreshLanguage();
+        }
+
+        OnPropertyChanged(nameof(FooterText));
+        _tray?.ApplyLanguage(IsPaused);
+
+        var live = _live.GetToday();
+        UpdateStatus(live);
+        UpdateTrayTooltip(live);
+        LoadPage(_currentPage);
     }
 
     private void TogglePause()
@@ -256,7 +287,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             _logger.Error($"加载页面 {page.Title} 失败。", ex);
-            LoadError = $"页面加载失败：{ex.Message}";
+            LoadError = Loc.F("页面加载失败：{0}", ex.Message);
         }
     }
 }

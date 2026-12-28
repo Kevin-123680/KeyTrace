@@ -1,0 +1,102 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- 主窗口 -->
+    <sys:String x:Key="WindowTitle">键迹 KeyTrace</sys:String>
+    <sys:String x:Key="BrandName">键迹 KeyTrace</sys:String>
+    <sys:String x:Key="BrandTagline">本地键鼠统计</sys:String>
+    <sys:String x:Key="PauseResume">暂停 / 继续</sys:String>
+
+    <!-- 今日概览 -->
+    <sys:String x:Key="Realtime">实时</sys:String>
+    <sys:String x:Key="Peak">峰值</sys:String>
+    <sys:String x:Key="HourlyDistribution">今日 24 小时分布</sys:String>
+    <sys:String x:Key="DailyGoalTitle">每日小目标</sys:String>
+    <sys:String x:Key="Completion">完成度</sys:String>
+    <sys:String x:Key="Cumulative">累计</sys:String>
+    <sys:String x:Key="TotalKeys">总按键</sys:String>
+    <sys:String x:Key="ActiveDays">活跃天数</sys:String>
+    <sys:String x:Key="CurrentStreak">连续使用</sys:String>
+    <sys:String x:Key="MouseDistance">鼠标里程</sys:String>
+    <sys:String x:Key="WeekVsLast">本周 vs 上周</sys:String>
+    <sys:String x:Key="Metric">指标</sys:String>
+    <sys:String x:Key="ThisWeek">本周</sys:String>
+    <sys:String x:Key="LastWeek">上周</sys:String>
+    <sys:String x:Key="Change">变化</sys:String>
+    <sys:String x:Key="Achievements">成就徽章</sys:String>
+
+    <!-- 键盘分析 -->
+    <sys:String x:Key="TodayKeys">今日按键</sys:String>
+    <sys:String x:Key="KeysUsed">用到键位</sys:String>
+    <sys:String x:Key="Coverage">覆盖率</sys:String>
+    <sys:String x:Key="LiveWpm">实时 WPM</sys:String>
+    <sys:String x:Key="KeyboardHeatmap">QWERTY 键盘热图</sys:String>
+    <sys:String x:Key="KeyboardHeatmapHint">颜色越亮 = 按得越多 · 只记录 VK 码</sys:String>
+    <sys:String x:Key="NoKeyboardData">还没有今天的按键数据，随便敲几下键盘就会出现在这里。</sys:String>
+    <sys:String x:Key="TopKeysTitle">Top 10 高频按键</sys:String>
+    <sys:String x:Key="NoTodayKeys">今天还没有按键记录</sys:String>
+    <sys:String x:Key="TopCombosTitle">常用快捷键（近 7 天）</sys:String>
+    <sys:String x:Key="NoCombos">还没有统计到 Ctrl / Alt / Win 组合键</sys:String>
+
+    <!-- 鼠标分析 -->
+    <sys:String x:Key="GoCalibrateDpi">去校准 DPI</sys:String>
+    <sys:String x:Key="WeekMouseDistance">近 7 天鼠标里程</sys:String>
+    <sys:String x:Key="NoMouseMoveData">还没有鼠标移动数据</sys:String>
+    <sys:String x:Key="TodayClickBreakdown">今日点击构成</sys:String>
+    <sys:String x:Key="TodayMovement">今日移动</sys:String>
+    <sys:String x:Key="LeftButton">左键</sys:String>
+    <sys:String x:Key="RightButton">右键</sys:String>
+    <sys:String x:Key="MiddleButton">中键</sys:String>
+    <sys:String x:Key="WeekTotal">本周累计</sys:String>
+    <sys:String x:Key="Last7Days">近 7 天</sys:String>
+    <sys:String x:Key="Last30Days">近 30 天</sys:String>
+    <sys:String x:Key="ScrollWheel">滚轮</sys:String>
+    <sys:String x:Key="Notches">格</sys:String>
+    <sys:String x:Key="TodayTotal">今日累计</sys:String>
+    <sys:String x:Key="ClickHeatmapTitle">点击热区（近 30 天）</sys:String>
+    <sys:String x:Key="ClickHeatmapHint">按屏幕 5% × 10% 网格归一化，不记录精确坐标</sys:String>
+
+    <!-- 时间分析 -->
+    <sys:String x:Key="TotalActiveDays">总活跃天数</sys:String>
+    <sys:String x:Key="AvgLast30Days">近 30 天日均</sys:String>
+    <sys:String x:Key="LateNightShare">深夜占比</sys:String>
+    <sys:String x:Key="Week24Hour">一周 24 小时分布</sys:String>
+
+    <!-- 设置 -->
+    <sys:String x:Key="SectionLanguage">界面语言</sys:String>
+    <sys:String x:Key="LanguageHint">开启后立即切换为英文界面，关闭则使用中文；设置会自动保存。</sys:String>
+    <sys:String x:Key="EnglishInterfaceLabel">英文界面</sys:String>
+    <sys:String x:Key="SectionCollection">采集</sys:String>
+    <sys:String x:Key="PauseCollectionLabel">暂停采集（暂停期间不产生任何计数）</sys:String>
+    <sys:String x:Key="StartWithWindowsLabel">开机自动启动（当前用户）</sys:String>
+    <sys:String x:Key="MinimizeToTrayLabel">关闭窗口时最小化到托盘</sys:String>
+    <sys:String x:Key="TrackCombosLabel">统计快捷键组合（Ctrl+C 等）</sys:String>
+    <sys:String x:Key="IgnoreInjectedLabel">忽略程序合成的输入</sys:String>
+    <sys:String x:Key="IgnoreInjectedHint">自动化脚本通过 SendInput 产生的输入默认也会被记录；开启后只统计真实设备输入。</sys:String>
+    <sys:String x:Key="DailyGoalLabel">每日按键小目标（0 = 关闭）</sys:String>
+    <sys:String x:Key="FlushIntervalLabel">落盘间隔（秒）</sys:String>
+    <sys:String x:Key="SectionPrivacy">隐私静默</sys:String>
+    <sys:String x:Key="PrivacyHint">命中下面任意一条时，整段时间完全停止计数。判定只读取前台进程名与窗口标题，不会保存它们。</sys:String>
+    <sys:String x:Key="PrivacyFilterLabel">敏感窗口自动静默</sys:String>
+    <sys:String x:Key="CaptureClickZonesLabel">记录点击热区（按 20 × 10 网格归一化）</sys:String>
+    <sys:String x:Key="BlockedProcessesLabel">静默进程名（不含 .exe）</sys:String>
+    <sys:String x:Key="Add">添加</sys:String>
+    <sys:String x:Key="Remove">移除</sys:String>
+    <sys:String x:Key="BlockedTitlesLabel">静默标题关键词</sys:String>
+    <sys:String x:Key="DpiCalibrationTitle">DPI 校准</sys:String>
+    <sys:String x:Key="DpiCalibrationHint">鼠标 DPI 不同，同样的物理位移会报出不同的像素数。拿着鼠标划过 10 厘米，软件反推换算系数。</sys:String>
+    <sys:String x:Key="CalibrationSamples">校准样本</sys:String>
+    <sys:String x:Key="StartCalibration">开始校准</sys:String>
+    <sys:String x:Key="FinishCalibration">完成校准</sys:String>
+    <sys:String x:Key="Cancel">取消</sys:String>
+    <sys:String x:Key="ResetDefault">恢复默认</sys:String>
+    <sys:String x:Key="SectionData">数据</sys:String>
+    <sys:String x:Key="ExportCsv">导出 CSV</sys:String>
+    <sys:String x:Key="OpenDataFolder">打开数据目录</sys:String>
+    <sys:String x:Key="ClearAllData">清空所有数据</sys:String>
+    <sys:String x:Key="SectionAbout">关于</sys:String>
+    <sys:String x:Key="AboutPrivacy">只记录按键码与鼠标距离，不记录任何输入内容；数据只写在本机 %AppData%\KeyTrace，不联网、不上传。</sys:String>
+    <sys:String x:Key="OpenGithubRepo">打开 GitHub 仓库</sys:String>
+
+</ResourceDictionary>

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using KeyTrace.App.Infrastructure;
 
 namespace KeyTrace.App.Controls;
 
@@ -81,7 +82,7 @@ public sealed class BarChart : FrameworkElement
         var values = Values;
         if (values is null || values.Count == 0)
         {
-            ChartHelper.DrawEmpty(context, "暂无数据", width, height, dpi);
+            ChartHelper.DrawEmpty(context, Loc.T("暂无数据"), width, height, dpi);
             return;
         }
 

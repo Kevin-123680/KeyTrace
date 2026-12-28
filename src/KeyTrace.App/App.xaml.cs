@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using KeyTrace.App.Infrastructure;
 using KeyTrace.App.Services;
 using KeyTrace.App.ViewModels;
 using KeyTrace.Core;
@@ -58,19 +59,20 @@ public partial class App : Application
 
         if (!AppPaths.TryInitialize(out var pathError))
         {
-            var message =
+            var message = Loc.F(
                 "KeyTrace 无法创建数据目录，程序无法启动。\n\n" +
-                "已尝试以下位置：\n" + pathError + "\n\n" +
+                "已尝试以下位置：\n{0}\n\n" +
                 "可以这样解决：\n" +
                 "1. 把程序放到你有写权限的目录（例如桌面）后重试；\n" +
                 "2. 设置环境变量 KEYTRACE_HOME 指向一个可写目录；\n" +
-                "3. 右键 KeyTrace.exe → 以管理员身份运行。";
+                "3. 右键 KeyTrace.exe → 以管理员身份运行。",
+                pathError);
 
             TryWriteFatalLog(message);
 
             MessageBox.Show(
                 message,
-                "键迹 KeyTrace",
+                Loc.T("键迹 KeyTrace"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
 
@@ -90,8 +92,8 @@ public partial class App : Application
             _logger.Error("初始化失败。", ex);
             TryWriteFatalLog("初始化失败：" + ex);
             MessageBox.Show(
-                "KeyTrace 初始化失败：\n\n" + ex.Message + "\n\n详细信息已写入 " + AppPaths.LogDirectory,
-                "键迹 KeyTrace",
+                Loc.F("KeyTrace 初始化失败：\n\n{0}\n\n详细信息已写入 {1}", ex.Message, AppPaths.LogDirectory),
+                Loc.T("键迹 KeyTrace"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             Shutdown(1);
@@ -112,10 +114,8 @@ public partial class App : Application
             if (!startMinimized)
             {
                 MessageBox.Show(
-                    "全局键鼠钩子注册失败，当前不会记录任何数据。\n\n" +
-                    "常见原因：被安全软件拦截，或当前处于受限的远程会话中。\n" +
-                    "可以尝试以管理员身份运行，或在安全软件中放行 KeyTrace。",
-                    "键迹 KeyTrace",
+                    Loc.T("全局键鼠钩子注册失败，当前不会记录任何数据。\n\n常见原因：被安全软件拦截，或当前处于受限的远程会话中。可以尝试以管理员身份运行，或在安全软件中放行 KeyTrace。"),
+                    Loc.T("键迹 KeyTrace"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
@@ -144,6 +144,8 @@ public partial class App : Application
     {
         IAppLogger logger = (IAppLogger?)_logger ?? NullLogger.Instance;
         _settings = new SettingsService(new JsonSettingsStore(logger: logger), logger);
+        Loc.SetLanguage(_settings.Current.Language);
+        _settings.Changed += (_, _) => Loc.SetLanguage(_settings.Current.Language);
 
         _database = new KeyTraceDatabase(AppPaths.DatabaseFile);
         _repository = new SqliteStatsRepository(_database);
@@ -392,8 +394,8 @@ public partial class App : Application
             {
                 _errorDialogShown = true;
                 MessageBox.Show(
-                    "键迹遇到了一个未处理的错误，已经记录到日志。\n\n" + args.Exception.Message,
-                    "键迹 KeyTrace",
+                    Loc.F("键迹遇到了一个未处理的错误，已经记录到日志。\n\n{0}", args.Exception.Message),
+                    Loc.T("键迹 KeyTrace"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }

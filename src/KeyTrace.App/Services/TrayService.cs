@@ -8,7 +8,10 @@ namespace KeyTrace.App.Services;
 public sealed class TrayService : IDisposable
 {
     private readonly TaskbarIcon _icon;
+    private readonly MenuItem _openItem;
+    private readonly MenuItem _settingsItem;
     private readonly MenuItem _pauseItem;
+    private readonly MenuItem _exitItem;
     private bool _disposed;
 
     public TrayService(Action showWindow, Action togglePause, Action showSettings, Action exit)
@@ -18,30 +21,30 @@ public sealed class TrayService : IDisposable
 
         var menu = new ContextMenu();
 
-        var openItem = new MenuItem { Header = "打开主窗口" };
-        openItem.Click += (_, _) => showWindow();
-        menu.Items.Add(openItem);
+        _openItem = new MenuItem { Header = Loc.T("打开主窗口") };
+        _openItem.Click += (_, _) => showWindow();
+        menu.Items.Add(_openItem);
 
-        var settingsItem = new MenuItem { Header = "打开设置…" };
-        settingsItem.Click += (_, _) => showSettings();
-        menu.Items.Add(settingsItem);
+        _settingsItem = new MenuItem { Header = Loc.T("打开设置…") };
+        _settingsItem.Click += (_, _) => showSettings();
+        menu.Items.Add(_settingsItem);
 
         menu.Items.Add(new Separator());
 
-        _pauseItem = new MenuItem { Header = "暂停记录" };
+        _pauseItem = new MenuItem { Header = Loc.T("暂停记录") };
         _pauseItem.Click += (_, _) => togglePause();
         menu.Items.Add(_pauseItem);
 
         menu.Items.Add(new Separator());
 
-        var exitItem = new MenuItem { Header = "退出键迹" };
-        exitItem.Click += (_, _) => exit();
-        menu.Items.Add(exitItem);
+        _exitItem = new MenuItem { Header = Loc.T("退出键迹") };
+        _exitItem.Click += (_, _) => exit();
+        menu.Items.Add(_exitItem);
 
         _icon = new TaskbarIcon
         {
             IconSource = IconLoader.Load(),
-            ToolTipText = "键迹 KeyTrace",
+            ToolTipText = Loc.T("键迹 KeyTrace"),
             ContextMenu = menu,
             LeftClickCommand = new RelayCommand(showWindow),
             NoLeftClickDelay = true,
@@ -69,7 +72,22 @@ public sealed class TrayService : IDisposable
             return;
         }
 
-        _pauseItem.Header = paused ? "恢复记录" : "暂停记录";
+        _pauseItem.Header = paused ? Loc.T("恢复记录") : Loc.T("暂停记录");
+    }
+
+    /// <summary>界面语言切换后刷新托盘菜单文字。</summary>
+    public void ApplyLanguage(bool paused)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _openItem.Header = Loc.T("打开主窗口");
+        _settingsItem.Header = Loc.T("打开设置…");
+        _exitItem.Header = Loc.T("退出键迹");
+        _icon.ToolTipText = Loc.T("键迹 KeyTrace");
+        SetPaused(paused);
     }
 
     public void Dispose()

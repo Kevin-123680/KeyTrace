@@ -23,12 +23,12 @@
                 </StackPanel>
                 <Border Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource InsetCardStyle}" Padding="14,8">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="实时" Style="{StaticResource MutedStyle}" VerticalAlignment="Center" />
+                        <TextBlock Text="{DynamicResource Realtime}" Style="{StaticResource MutedStyle}" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding WpmText}" FontFamily="{StaticResource NumberFontFamily}" FontSize="18"
                                    Margin="8,0,0,0" VerticalAlignment="Center" />
                         <TextBlock Text="WPM" Style="{StaticResource MutedStyle}" Margin="4,0,0,2" VerticalAlignment="Bottom" />
                         <TextBlock Text="·" Style="{StaticResource MutedStyle}" Margin="10,0" VerticalAlignment="Center" />
-                        <TextBlock Text="峰值" Style="{StaticResource MutedStyle}" VerticalAlignment="Center" />
+                        <TextBlock Text="{DynamicResource Peak}" Style="{StaticResource MutedStyle}" VerticalAlignment="Center" />
                         <TextBlock Text="{Binding PeakWpmText}" FontSize="13" Margin="6,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </Border>
@@ -81,7 +81,7 @@
                                 <ColumnDefinition />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="今日 24 小时分布" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="{DynamicResource HourlyDistribution}" Style="{StaticResource SectionTitleStyle}" />
                             <TextBlock Grid.Column="1" Text="{Binding HourlySummary}" Style="{StaticResource MutedStyle}"
                                        VerticalAlignment="Center" />
                         </Grid>
@@ -94,13 +94,13 @@
                 <StackPanel Grid.Column="1">
                     <Border Style="{StaticResource CardStyle}">
                         <StackPanel>
-                            <TextBlock Text="每日小目标" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="{DynamicResource DailyGoalTitle}" Style="{StaticResource SectionTitleStyle}" />
                             <TextBlock Text="{Binding GoalText}" FontFamily="{StaticResource NumberFontFamily}"
                                        FontSize="22" Margin="0,10,0,0" />
                             <ProgressBar Style="{StaticResource BarProgress}" Maximum="100"
                                          Value="{Binding GoalProgress, Mode=OneWay}" Margin="0,12,0,0" />
                             <Grid Margin="0,8,0,0">
-                                <TextBlock Text="完成度" Style="{StaticResource MutedStyle}" />
+                                <TextBlock Text="{DynamicResource Completion}" Style="{StaticResource MutedStyle}" />
                                 <TextBlock Text="{Binding GoalPercentText}" Style="{StaticResource MutedStyle}"
                                            HorizontalAlignment="Right" />
                             </Grid>
@@ -109,7 +109,7 @@
 
                     <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0">
                         <StackPanel>
-                            <TextBlock Text="累计" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="{DynamicResource Cumulative}" Style="{StaticResource SectionTitleStyle}" />
                             <Grid Margin="0,12,0,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition />
@@ -120,19 +120,19 @@
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="总按键" Style="{StaticResource MutedStyle}" />
+                                    <TextBlock Text="{DynamicResource TotalKeys}" Style="{StaticResource MutedStyle}" />
                                     <TextBlock Text="{Binding TotalKeysText}" FontSize="17" FontWeight="SemiBold" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="活跃天数" Style="{StaticResource MutedStyle}" />
+                                    <TextBlock Text="{DynamicResource ActiveDays}" Style="{StaticResource MutedStyle}" />
                                     <TextBlock Text="{Binding ActiveDaysText}" FontSize="17" FontWeight="SemiBold" />
                                 </StackPanel>
                                 <StackPanel Grid.Row="1" Margin="0,12,0,0">
-                                    <TextBlock Text="连续使用" Style="{StaticResource MutedStyle}" />
+                                    <TextBlock Text="{DynamicResource CurrentStreak}" Style="{StaticResource MutedStyle}" />
                                     <TextBlock Text="{Binding StreakText}" FontSize="17" FontWeight="SemiBold" />
                                 </StackPanel>
                                 <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,12,0,0">
-                                    <TextBlock Text="鼠标里程" Style="{StaticResource MutedStyle}" />
+                                    <TextBlock Text="{DynamicResource MouseDistance}" Style="{StaticResource MutedStyle}" />
                                     <TextBlock Text="{Binding TotalDistanceText}" FontSize="17" FontWeight="SemiBold" />
                                 </StackPanel>
                             </Grid>
@@ -152,7 +152,7 @@
 
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,16,0">
                     <StackPanel>
-                        <TextBlock Text="本周 vs 上周" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Text="{DynamicResource WeekVsLast}" Style="{StaticResource SectionTitleStyle}" />
                         <TextBlock Text="{Binding WeekRangeText}" Style="{StaticResource MutedStyle}" Margin="0,4,0,0" />
 
                         <Grid Margin="0,14,0,4">
@@ -162,10 +162,10 @@
                                 <ColumnDefinition Width="80" />
                                 <ColumnDefinition Width="66" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="指标" Style="{StaticResource MutedStyle}" FontSize="11" />
-                            <TextBlock Grid.Column="1" Text="本周" Style="{StaticResource MutedStyle}" FontSize="11" HorizontalAlignment="Right" />
-                            <TextBlock Grid.Column="2" Text="上周" Style="{StaticResource MutedStyle}" FontSize="11" HorizontalAlignment="Right" />
-                            <TextBlock Grid.Column="3" Text="变化" Style="{StaticResource MutedStyle}" FontSize="11" HorizontalAlignment="Right" />
+                            <TextBlock Text="{DynamicResource Metric}" Style="{StaticResource MutedStyle}" FontSize="11" />
+                            <TextBlock Grid.Column="1" Text="{DynamicResource ThisWeek}" Style="{StaticResource MutedStyle}" FontSize="11" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="2" Text="{DynamicResource LastWeek}" Style="{StaticResource MutedStyle}" FontSize="11" HorizontalAlignment="Right" />
+                            <TextBlock Grid.Column="3" Text="{DynamicResource Change}" Style="{StaticResource MutedStyle}" FontSize="11" HorizontalAlignment="Right" />
                         </Grid>
 
                         <ItemsControl ItemsSource="{Binding WeekMetrics}">
@@ -198,7 +198,7 @@
                 <Border Grid.Column="1" Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <Grid>
-                            <TextBlock Text="成就徽章" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="{DynamicResource Achievements}" Style="{StaticResource SectionTitleStyle}" />
                             <TextBlock Text="{Binding UnlockedSummary}" Style="{StaticResource MutedStyle}"
                                        HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
@@ -213,15 +213,19 @@
                                     <Border Background="{Binding Background}" BorderBrush="{Binding Border}"
                                             BorderThickness="1" CornerRadius="9" Padding="9,7" Margin="0,0,8,8"
                                             Width="146" ToolTip="{Binding Tooltip}">
-                                        <StackPanel Orientation="Horizontal">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding Glyph}" FontSize="15" VerticalAlignment="Center" />
-                                            <StackPanel Margin="8,0,0,0">
+                                            <StackPanel Grid.Column="1" Margin="8,0,0,0">
                                                 <TextBlock Text="{Binding Title}" Foreground="{Binding Foreground}"
-                                                           FontSize="12" FontWeight="SemiBold" />
+                                                           FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                 <TextBlock Text="{Binding Description}" Foreground="{Binding Foreground}"
                                                            Opacity="0.62" FontSize="10" TextWrapping="Wrap" />
                                             </StackPanel>
-                                        </StackPanel>
+                                        </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

@@ -5,6 +5,21 @@ namespace KeyTrace.Core.Settings;
 /// <summary>用户设置，持久化到 <c>%AppData%\KeyTrace\settings.json</c>。</summary>
 public sealed class AppSettings
 {
+    /// <summary>界面语言：简体中文（默认）。</summary>
+    public const string LanguageChinese = "zh-CN";
+
+    /// <summary>界面语言：英文。</summary>
+    public const string LanguageEnglish = "en-US";
+
+    /// <summary>把任意输入收敛到受支持的界面语言，未知值回退到中文。</summary>
+    public static string NormalizeLanguage(string? language)
+    {
+        var value = language?.Trim();
+        return value is not null && value.StartsWith("en", StringComparison.OrdinalIgnoreCase)
+            ? LanguageEnglish
+            : LanguageChinese;
+    }
+
     /// <summary>默认放行的敏感进程名单（只按进程名匹配，不读取任何内容）。</summary>
     public static readonly string[] DefaultProcessBlocklist =
     {
@@ -22,6 +37,9 @@ public sealed class AppSettings
 
     /// <summary>配置结构版本，便于以后迁移。</summary>
     public int SchemaVersion { get; set; } = 1;
+
+    /// <summary>界面语言（zh-CN / en-US）。</summary>
+    public string Language { get; set; } = LanguageChinese;
 
     /// <summary>暂停采集（暂停期间不产生任何计数）。</summary>
     public bool CollectionPaused { get; set; }
@@ -67,6 +85,7 @@ public sealed class AppSettings
         return new AppSettings
         {
             SchemaVersion = SchemaVersion,
+            Language = Language,
             CollectionPaused = CollectionPaused,
             MetersPerPixel = MetersPerPixel,
             CaptureClickZones = CaptureClickZones,
@@ -87,6 +106,7 @@ public sealed class AppSettings
     public void Normalize()
     {
         SchemaVersion = 1;
+        Language = NormalizeLanguage(Language);
         MetersPerPixel = CalibrationProfile.ClampMetersPerPixel(MetersPerPixel);
         FlushIntervalSeconds = Math.Clamp(FlushIntervalSeconds, 5, 600);
         DailyKeyGoal = Math.Clamp(DailyKeyGoal, 0, 1_000_000);

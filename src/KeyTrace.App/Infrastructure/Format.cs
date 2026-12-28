@@ -5,16 +5,29 @@ namespace KeyTrace.App.Infrastructure;
 /// <summary>统一的数字/时长格式化。</summary>
 public static class Format
 {
+    private static readonly CultureInfo EnglishCulture = CultureInfo.GetCultureInfo("en-US");
+
     public static string Number(long value) => value.ToString("N0", CultureInfo.CurrentCulture);
 
     public static string Number(int value) => value.ToString("N0", CultureInfo.CurrentCulture);
 
     public static string Number(double value) => value.ToString("N0", CultureInfo.CurrentCulture);
 
-    /// <summary>1.2k / 3.4M，用于坐标轴与紧凑卡片。</summary>
+    /// <summary>紧凑数字：中文用万/亿，英文用 k/M/B，用于坐标轴与卡片。</summary>
     public static string Compact(double value)
     {
         var absolute = Math.Abs(value);
+        if (Loc.IsEnglish)
+        {
+            return absolute switch
+            {
+                >= 1_000_000_000 => (value / 1_000_000_000).ToString("0.#", CultureInfo.CurrentCulture) + "B",
+                >= 1_000_000 => (value / 1_000_000).ToString("0.#", CultureInfo.CurrentCulture) + "M",
+                >= 1_000 => (value / 1_000).ToString("0.#", CultureInfo.CurrentCulture) + "k",
+                _ => value.ToString("0.#", CultureInfo.CurrentCulture),
+            };
+        }
+
         return absolute switch
         {
             >= 100_000_000 => (value / 100_000_000).ToString("0.#", CultureInfo.CurrentCulture) + "亿",
@@ -45,9 +58,26 @@ public static class Format
         return meters.ToString("0.#", CultureInfo.CurrentCulture) + " m";
     }
 
-    /// <summary>分钟 → "3 小时 12 分"。</summary>
+    /// <summary>分钟 → 中文 "3 小时 12 分" / 英文 "3h 12m"。</summary>
     public static string Duration(int minutes)
     {
+        if (Loc.IsEnglish)
+        {
+            if (minutes <= 0)
+            {
+                return "0m";
+            }
+
+            var enHours = minutes / 60;
+            var enRest = minutes % 60;
+            if (enHours <= 0)
+            {
+                return enRest + "m";
+            }
+
+            return enRest == 0 ? $"{enHours}h" : $"{enHours}h {enRest}m";
+        }
+
         if (minutes <= 0)
         {
             return "0 分";
@@ -74,16 +104,44 @@ public static class Format
 
     public static string Weekday(DateOnly date) => date.DayOfWeek switch
     {
-        DayOfWeek.Monday => "周一",
-        DayOfWeek.Tuesday => "周二",
-        DayOfWeek.Wednesday => "周三",
-        DayOfWeek.Thursday => "周四",
-        DayOfWeek.Friday => "周五",
-        DayOfWeek.Saturday => "周六",
-        _ => "周日",
+        DayOfWeek.Monday => Loc.Pick("周一", "Mon"),
+        DayOfWeek.Tuesday => Loc.Pick("周二", "Tue"),
+        DayOfWeek.Wednesday => Loc.Pick("周三", "Wed"),
+        DayOfWeek.Thursday => Loc.Pick("周四", "Thu"),
+        DayOfWeek.Friday => Loc.Pick("周五", "Fri"),
+        DayOfWeek.Saturday => Loc.Pick("周六", "Sat"),
+        _ => Loc.Pick("周日", "Sun"),
     };
 
-    public static string ShortDate(DateOnly date) => $"{date.Month}/{date.Day}";
+    /// <summary>坐标轴用短星期：中文 "一" / 英文 "Mon"。</summary>
+    public static string WeekdayShort(DateOnly date) => date.DayOfWeek switch
+    {
+        DayOfWeek.Monday => Loc.Pick("一", "Mon"),
+        DayOfWeek.Tuesday => Loc.Pick("二", "Tue"),
+        DayOfWeek.Wednesday => Loc.Pick("三", "Wed"),
+        DayOfWeek.Thursday => Loc.Pick("四", "Thu"),
+        DayOfWeek.Friday => Loc.Pick("五", "Fri"),
+        DayOfWeek.Saturday => Loc.Pick("六", "Sat"),
+        _ => Loc.Pick("日", "Sun"),
+    };
 
-    public static string ChineseDate(DateOnly date) => $"{date.Year} 年 {date.Month} 月 {date.Day} 日";
+    public static string ShortDate(DateOnly date) => Loc.IsEnglish
+        ? date.ToString("MMM d", EnglishCulture)
+        : $"{date.Month}/{date.Day}";
+
+    public static string ChineseDate(DateOnly date) => Loc.IsEnglish
+        ? date.ToString("MMMM d, yyyy", EnglishCulture)
+        : $"{date.Year} 年 {date.Month} 月 {date.Day} 日";
+
+    public static string MonthName(DateOnly date) => Loc.IsEnglish
+        ? date.ToString("MMMM", EnglishCulture)
+        : $"{date.Month} 月";
+
+    public static string MonthDay(DateOnly date) => Loc.IsEnglish
+        ? date.ToString("MMMM d", EnglishCulture)
+        : $"{date.Month} 月 {date.Day} 日";
+
+    public static string Days(int days) => Loc.IsEnglish
+        ? $"{days} {(days == 1 ? "day" : "days")}"
+        : $"{days} 天";
 }
