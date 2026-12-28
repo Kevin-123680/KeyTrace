@@ -1,5 +1,7 @@
 # ⌨ 键迹 KeyTrace
 
+[中文](README.md) | [English (AI translated)](README_EN.md)
+
 > **本地键鼠行为统计 · 可视化日报 · 隐私优先**
 >
 > 只看数字，不看内容。所有数据留在你自己的电脑里。
