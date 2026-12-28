@@ -1,3 +1,4 @@
+using System.Globalization;
 using KeyTrace.Core.Calibration;
 
 namespace KeyTrace.Core.Settings;
@@ -5,7 +6,7 @@ namespace KeyTrace.Core.Settings;
 /// <summary>用户设置，持久化到 <c>%AppData%\KeyTrace\settings.json</c>。</summary>
 public sealed class AppSettings
 {
-    /// <summary>界面语言：简体中文（默认）。</summary>
+    /// <summary>界面语言：简体中文。</summary>
     public const string LanguageChinese = "zh-CN";
 
     /// <summary>界面语言：英文。</summary>
@@ -18,6 +19,15 @@ public sealed class AppSettings
         return value is not null && value.StartsWith("en", StringComparison.OrdinalIgnoreCase)
             ? LanguageEnglish
             : LanguageChinese;
+    }
+
+    /// <summary>首次启动按系统界面语言选择：中文系统用中文，其他系统用英文。</summary>
+    public static string DetectSystemLanguage(CultureInfo? culture = null)
+    {
+        var info = culture ?? CultureInfo.CurrentUICulture;
+        return string.Equals(info.TwoLetterISOLanguageName, "zh", StringComparison.OrdinalIgnoreCase)
+            ? LanguageChinese
+            : LanguageEnglish;
     }
 
     /// <summary>默认放行的敏感进程名单（只按进程名匹配，不读取任何内容）。</summary>
@@ -38,8 +48,8 @@ public sealed class AppSettings
     /// <summary>配置结构版本，便于以后迁移。</summary>
     public int SchemaVersion { get; set; } = 1;
 
-    /// <summary>界面语言（zh-CN / en-US）。</summary>
-    public string Language { get; set; } = LanguageChinese;
+    /// <summary>界面语言（zh-CN / en-US；空字符串表示尚未选择，首次启动时按系统语言确定）。</summary>
+    public string Language { get; set; } = string.Empty;
 
     /// <summary>暂停采集（暂停期间不产生任何计数）。</summary>
     public bool CollectionPaused { get; set; }
@@ -106,7 +116,7 @@ public sealed class AppSettings
     public void Normalize()
     {
         SchemaVersion = 1;
-        Language = NormalizeLanguage(Language);
+        Language = string.IsNullOrWhiteSpace(Language) ? string.Empty : NormalizeLanguage(Language);
         MetersPerPixel = CalibrationProfile.ClampMetersPerPixel(MetersPerPixel);
         FlushIntervalSeconds = Math.Clamp(FlushIntervalSeconds, 5, 600);
         DailyKeyGoal = Math.Clamp(DailyKeyGoal, 0, 1_000_000);

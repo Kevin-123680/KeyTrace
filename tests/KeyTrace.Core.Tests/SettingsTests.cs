@@ -1,3 +1,4 @@
+using System.Globalization;
 using KeyTrace.Core.Settings;
 using Xunit;
 
@@ -6,11 +7,22 @@ namespace KeyTrace.Core.Tests;
 public class SettingsTests
 {
     [Fact]
-    public void DefaultLanguage_IsChinese()
+    public void DefaultLanguage_IsUnsetForFirstLaunchDetection()
     {
         var settings = new AppSettings();
 
-        Assert.Equal(AppSettings.LanguageChinese, settings.Language);
+        Assert.Equal(string.Empty, settings.Language);
+    }
+
+    [Theory]
+    [InlineData("zh-CN", AppSettings.LanguageChinese)]
+    [InlineData("zh-TW", AppSettings.LanguageChinese)]
+    [InlineData("en-US", AppSettings.LanguageEnglish)]
+    [InlineData("fr-FR", AppSettings.LanguageEnglish)]
+    [InlineData("ja-JP", AppSettings.LanguageEnglish)]
+    public void DetectSystemLanguage_OnlyChineseSystemsUseChinese(string cultureName, string expected)
+    {
+        Assert.Equal(expected, AppSettings.DetectSystemLanguage(CultureInfo.GetCultureInfo(cultureName)));
     }
 
     [Theory]
@@ -27,6 +39,16 @@ public class SettingsTests
     }
 
     [Fact]
+    public void Normalize_KeepsUnsetLanguageForDetection()
+    {
+        var settings = new AppSettings { Language = "   " };
+
+        settings.Normalize();
+
+        Assert.Equal(string.Empty, settings.Language);
+    }
+
+    [Fact]
     public void Normalize_ResetsUnsupportedLanguage()
     {
         var settings = new AppSettings { Language = "ja-JP" };
@@ -34,6 +56,26 @@ public class SettingsTests
         settings.Normalize();
 
         Assert.Equal(AppSettings.LanguageChinese, settings.Language);
+    }
+
+    [Fact]
+    public void JsonStore_LegacySettingsWithoutLanguageStayUnset()
+    {
+        var directory = Path.Combine(AppContext.BaseDirectory, "test-data", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var path = Path.Combine(directory, "settings.json");
+            File.WriteAllText(path, "{\"SchemaVersion\":1}");
+
+            var loaded = new JsonSettingsStore(path).Load();
+
+            Assert.Equal(string.Empty, loaded.Language);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
     }
 
     [Fact]

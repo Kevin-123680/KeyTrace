@@ -144,6 +144,20 @@ public partial class App : Application
     {
         IAppLogger logger = (IAppLogger?)_logger ?? NullLogger.Instance;
         _settings = new SettingsService(new JsonSettingsStore(logger: logger), logger);
+        if (string.IsNullOrWhiteSpace(_settings.Current.Language))
+        {
+            var detectedLanguage = AppSettings.DetectSystemLanguage();
+            try
+            {
+                _settings.Update(settings => settings.Language = detectedLanguage);
+            }
+            catch (Exception ex)
+            {
+                _logger?.Error("保存首次启动的界面语言失败。", ex);
+                _settings.Current.Language = detectedLanguage;
+            }
+        }
+
         Loc.SetLanguage(_settings.Current.Language);
         _settings.Changed += (_, _) => Loc.SetLanguage(_settings.Current.Language);
 
